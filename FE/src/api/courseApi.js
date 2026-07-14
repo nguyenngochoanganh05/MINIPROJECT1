@@ -16,7 +16,14 @@ export const CourseApi = {
                 page,
                 size,
             },
-        }),    
+        }),  
+    getByTeacherId: (id,search = "", page = 1, size = 10) => axiosClient.get(`/courses/teacher/${id}`,{
+        params: {
+            search,
+            page,
+            size,
+        },
+    }),  
     getById: (id) => axiosClient.get(`/courses/${id}`),
     create: (courseData) => axiosClient.post("/courses", courseData,{
     headers: {

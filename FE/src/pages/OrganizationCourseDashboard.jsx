@@ -128,10 +128,10 @@ function OrganizationCourseDashboard() {
             <div className="max-w-7xl mx-auto py-8 px-6">
                 <div className="flex justify-between items-center mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold">
+                        <h1 className="text-2xl font-bold text-gray-900">
                             Khóa học của tổ chức
                         </h1>
-                        <p className="text-gray-500 mt-2">
+                        <p className="text-gray-500 text-sm mt-1">
                             {organization?.name}
                         </p>
                     </div>

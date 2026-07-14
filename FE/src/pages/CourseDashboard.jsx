@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { CourseApi } from "../api/courseApi"; 
+import {UserApi} from "../api/userApi";
+import {OrganizationCourseApi} from "../api/organizationApi";
 import { FileApi } from "../api/fileApi"; // Thêm import FileApi để xử lý URL media
 import CourseStatistics from "../component/course/CourseStatistics";
 import CourseToolbar from "../component/course/CourseToolbar";
@@ -49,23 +51,59 @@ function CourseDashboard() {
 
     // LOGIC LOAD DỮ LIỆU DANH SÁCH BẢNG
     const loadCourses = async () => {
-        if (authLoading) return;
-        try {
-            setLoading(true);
-            const response = await CourseApi.getAll(keyword, page, paging.size);
-            setCourses(response.items || []);
-            setPaging({
-                page: response.page,
-                size: response.size,
-                totalPages: response.totalPages,
-                totalElements: response.totalElements
-            });
-        } catch (error) {
-            console.error("Lỗi tải danh sách khóa học:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+            // 1. Chờ auth load xong và user tồn tại
+            if (authLoading || !user) return;
+    
+            try {
+                setLoading(true);
+                let response;
+                
+                // 2. Chuẩn hóa roles thành mảng để kiểm tra (đề phòng trường hợp API trả về mảng hoặc chuỗi)
+                const roles = Array.isArray(user?.roleName) ? user.roleName : [user?.roleName];
+                
+                // 3. Kiểm tra role bằng cách dùng .includes()
+                const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN") || roles.includes("SUPER_ADMIN");
+                const isAdmin = roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
+                const isInstructor = roles.includes("ROLE_INSTRUCTOR") || roles.includes("INSTRUCTOR");
+    
+                if (isSuperAdmin) {
+                    // SUPER_ADMIN lấy toàn bộ khóa học hệ thống (Sử dụng keyword thay vì chuỗi rỗng)
+                    response = await CourseApi.getAll(keyword, page, paging.size);
+                } else if (isAdmin) {
+                    // Kiểm tra organizationId từ profile
+                    const profileRes = await UserApi.getMyProfile(); 
+                    const orgId = profileRes?.data?.organizationId || profileRes?.organizationId;
+                    if (!orgId) {
+                        throw new Error("Tài khoản ADMIN này chưa được gán tổ chức.");
+                    }
+                    // Lấy khóa học của tổ chức cụ thể
+                    response = await OrganizationCourseApi.getOrgCourse(orgId, keyword, page, paging.size);
+                } else if (isInstructor) {
+                    // INSTRUCTOR lấy các khóa học do chính mình dạy theo userId
+                    const teacherId = user.id || localStorage.getItem("userId");
+                    response = await CourseApi.getByTeacherId(teacherId, keyword, page, paging.size); 
+                } else {
+                    throw new Error("Không có quyền truy cập danh sách khóa học.");
+                }
+                
+                // 4. Bóc tách và đổ dữ liệu vào state giống hệt UserDashboard
+                const responseData = response?.data || response;
+                
+                setCourses(responseData.items || responseData.data?.items || []);
+                setPaging({
+                    page: responseData.page || 1,
+                    size: responseData.size || paging.size,
+                    totalPages: responseData.totalPages || 1,
+                    totalElements: responseData.totalElements || 0
+                });
+            } catch (error) {
+                console.error("Lỗi tải danh sách khóa học theo quyền:", error);
+                alert(error.message || "Không thể tải danh sách khóa học.");
+                setCourses([]);
+            } finally {
+                setLoading(false);
+            }
+        };
 
     useEffect(() => {
         if (!authLoading) {
@@ -155,7 +193,9 @@ function CourseDashboard() {
 
                 {/* Statistics */}
                 <div className="mb-6">
-                    <CourseStatistics />
+                    <CourseStatistics 
+                        totalCourses={paging.totalElements}
+                    />
                 </div>
 
                 {/* Toolbar */}

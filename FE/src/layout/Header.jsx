@@ -3,18 +3,22 @@ import { useAuth } from "../context/AuthContext";
 import { useEffect, useState } from "react";
 import { FileApi } from "../api/FileApi";
 import { UserApi } from "../api/UserApi";
+import { NotifyApi } from "../api/notificationApi"; // Đảm bảo đúng đường dẫn tệp API của bạn
 import { FiBell } from "react-icons/fi";
+
 function Header() {
     const navigate = useNavigate();
     const { user, logout, hasRole } = useAuth(); 
     const [avatarUrl, setAvatarUrl] = useState(null);
-    const [notificationCount, setNotificationCount] = useState(3);
+    const [notificationCount, setNotificationCount] = useState(0); // Khởi tạo ban đầu bằng 0
+
     const handleLogout = () => {
         logout();
         navigate("/");
     };
+
+    // 1. LOGIC FETCH AVATAR
     useEffect(() => {
-    // Chỉ fetch khi user đã đăng nhập
         if (!user) {
             setAvatarUrl(null);
             return;
@@ -22,14 +26,12 @@ function Header() {
         const getAvatar = async () => {
             try {
                 const userRes = await UserApi.getMyProfile();
-                // THÊM KIỂM TRA Ở ĐÂY: Nếu không có userRes hoặc không có data thì dừng
                 if (!userRes || (!userRes.data && !userRes.avatar)) {
                     return;
                 }
                 const data = userRes.data || userRes;
                 if (data?.avatar) {
                     const res = await FileApi.getPrivateFileUrl(data.avatar);
-                    // Kiểm tra res tồn tại trước khi lấy URL
                     const url = res?.data?.data || res?.data || res;
                     setAvatarUrl(url);
                 }
@@ -40,22 +42,38 @@ function Header() {
         };
         getAvatar();
     }, [user]);
-    //useEffect(() => {
-    //     const loadNotifications = async () => {
-    //         try {
-    //             // const res = await NotificationApi.getUnreadCount();
-    //             // setNotificationCount(res.data);
 
-    //             setNotificationCount(3); // demo
-    //         } catch (e) {
-    //             console.error(e);
-    //         }
-    //     };
+    // 2. LOGIC FETCH VÀ ĐẾM SỐ THÔNG BÁO CHƯA ĐỌC TỪ BACKEND
+    useEffect(() => {
+        const loadNotifications = async () => {
+            try {
+                if (!user?.id) return;
+                
+                // Gọi API lấy danh sách (lấy trang 1, kích thước lớn để đếm trọn vẹn)
+                const response = await NotifyApi.getById(user.id, 1, 100);
+                const notifyList = response?.items || response?.data?.items || [];
+                
+                // Đếm số lượng thông báo chưa đọc dựa trên trường `read` hoặc `isRead`
+                const unreadCount = notifyList.filter(
+                    (n) => !(n.read ?? n.isRead ?? false)
+                ).length;
 
-    //     if (user) {
-    //         loadNotifications();
-    //     }
-    // }, [user]);
+                setNotificationCount(unreadCount);
+            } catch (e) {
+                console.error("Lỗi lấy số thông báo chưa đọc ở Header:", e);
+                setNotificationCount(0);
+            }
+        };
+
+        if (user) {
+            loadNotifications();
+            
+            // Thiết lập cơ chế polling (cứ mỗi 30 giây tự động check thông báo mới 1 lần nếu muốn realtime hơn)
+            const interval = setInterval(loadNotifications, 30000);
+            return () => clearInterval(interval);
+        }
+    }, [user]);
+
     return (
         <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
             <div className="max-w-7xl mx-auto px-4">
@@ -69,7 +87,6 @@ function Header() {
                     <nav className="flex gap-8">
                         <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium">Trang chủ</Link>
                         
-                        {/* Logic hasRole tự xử lý cả MẢNG và CHUỖI roleName */}
                         {user && hasRole(["INSTRUCTOR", "ADMIN", "SUPER_ADMIN"]) && (
                             <Link to="/course-dashboard" className="font-medium text-blue-600 hover:text-blue-800">
                                 Quản lý khóa học
@@ -87,6 +104,7 @@ function Header() {
                             </Link>
                         )}
                     </nav>
+
                     {/* Khu vực Đăng nhập / Đăng xuất */}
                     <div className="flex items-center gap-4">
                         {!user ? (
@@ -105,7 +123,7 @@ function Header() {
                                     <FiBell className="text-2xl text-gray-700 hover:text-blue-600" />
 
                                     {notificationCount > 0 && (
-                                        <span className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full text-[10px] min-w-[18px] h-[18px] flex items-center justify-center font-bold">
+                                        <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white rounded-full text-[10px] min-w-[18px] h-[18px] flex items-center justify-center font-bold px-1 animate-pulse">
                                             {notificationCount}
                                         </span>
                                     )}

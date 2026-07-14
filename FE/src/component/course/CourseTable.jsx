@@ -38,6 +38,7 @@ function CourseTable({
                         <th className="px-6 py-4 text-left">
                             Giảng viên
                         </th>
+                        <th className="px-6 py-4 text-center">Trạng thái</th>
                         <th className="px-6 py-4 text-center">
                             Giá
                         </th>
