@@ -1,25 +1,59 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiBookOpen, FiImage, FiVideo, FiX } from "react-icons/fi";
-import { CourseApi } from "../../api/courseApi"; // Import API của bạn
-
+import { CourseApi } from "../../api/courseApi";
+import { UserApi } from "../../api/userApi"; // Đảm bảo đã import UserApi
+import { OrganizationUserApi } from "../../api/organizationApi";
+import {useAuth} from "../../context/AuthContext";
 function CreateCourseModal({ open, onClose, onSuccess, userId }) {
+const { user } = useAuth(); // Lấy thông tin user đăng nhập
     const [loading, setLoading] = useState(false);
+    const [instructors, setInstructors] = useState([]);
     const [form, setForm] = useState({
         title: "",
-        teacherName: "",
+        teacherId: "",
         description: "",
         price: ""
     });
     const [thumbnail, setThumbnail] = useState(null);
     const [video, setVideo] = useState(null);
 
+    useEffect(() => {
+        if (open && user) {
+            const roles = Array.isArray(user?.roleName) ? user.roleName : [user?.roleName];
+            const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN") || roles.includes("SUPER_ADMIN");
+            const isAdmin = roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
+            const isInstructor = roles.includes("ROLE_INSTRUCTOR") || roles.includes("INSTRUCTOR");
+
+            const fetchInstructors = async () => {
+    try {
+        let res;
+        if (isInstructor) {
+            setInstructors([{ id: user.id, fullName: user.fullName || user.username }]);
+            setForm(prev => ({ ...prev, teacherId: user.id }));
+            return;
+        } else if (isAdmin) {
+            const profileRes = await UserApi.getMyProfile(); 
+            const orgId = profileRes?.data?.organizationId || profileRes?.organizationId;
+            res = await OrganizationUserApi.getOrgUsers(orgId);
+        } else {
+            res = await UserApi.getAllUsers("", 1, 100);
+        }
+        const data = res?.items ? res : (res?.data || {});  
+        const allUsers = data.items || [];
+        const filtered = allUsers.filter(u => u.roleName === "ROLE_INSTRUCTOR");
+        setInstructors(filtered);
+    } catch (err) {
+        console.error("Lỗi lấy danh sách giáo viên:", err);
+    }
+};
+            fetchInstructors();
+        }
+    }, [open, user]);
+
     if (!open) return null;
 
     const handleChange = (e) => {
-        setForm({
-            ...form,
-            [e.target.name]: e.target.value
-        });
+        setForm({ ...form, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = async (e) => {
@@ -30,23 +64,21 @@ function CreateCourseModal({ open, onClose, onSuccess, userId }) {
             const data = new FormData();
             data.append("userId", userId);
             data.append("title", form.title);
-            data.append("teacherName", form.teacherName);
+            data.append("teacherId", form.teacherId); // Gửi ID giảng viên
             data.append("description", form.description);
             data.append("price", Number(form.price));
 
             if (thumbnail) data.append("thumbnail", thumbnail);
             if (video) data.append("video", video);
-
             await CourseApi.create(data);
-            
             alert("Khóa học đã được tạo thành công!");
             
-            // Reset form và đóng modal
-            setForm({ title: "", teacherName: "", description: "", price: "" });
+            // Reset form
+            setForm({ title: "", teacherId: "", description: "", price: "" });
             setThumbnail(null);
             setVideo(null);
             
-            if (onSuccess) onSuccess(); // Callback để làm mới danh sách ngoài dashboard
+            if (onSuccess) onSuccess();
             onClose();
         } catch (err) {
             console.error(err);
@@ -80,8 +112,22 @@ function CreateCourseModal({ open, onClose, onSuccess, userId }) {
                     <div className="grid md:grid-cols-2 gap-5">
                         <div>
                             <label className="block font-medium mb-2">Giảng viên</label>
-                            <input required name="teacherName" value={form.teacherName} onChange={handleChange} className="w-full border rounded-lg p-3" />
-                        </div>
+                            <select 
+                                required 
+                                name="teacherId" 
+                                value={form.teacherId} 
+                                onChange={handleChange} 
+                                disabled={user?.roleName?.includes("INSTRUCTOR")} // Khóa nếu là Instructor
+                                className="w-full border rounded-lg p-3 bg-gray-50"
+                            >
+                                <option value="">-- Chọn giảng viên --</option>
+                                {instructors.map(inst => (
+                                    <option key={inst.id} value={inst.id}>
+                                        {inst.fullName || inst.username}
+                                    </option>
+                                ))}
+                            </select>
+                                        </div>
                         <div>
                             <label className="block font-medium mb-2">Giá (VNĐ)</label>
                             <input type="number" required name="price" value={form.price} onChange={handleChange} className="w-full border rounded-lg p-3" />
@@ -93,14 +139,13 @@ function CreateCourseModal({ open, onClose, onSuccess, userId }) {
                         <textarea rows={5} required name="description" value={form.description} onChange={handleChange} className="w-full border rounded-lg p-3" />
                     </div>
 
-                    {/* Thumbnail */}
+                    {/* Thumbnail & Video input giữ nguyên như cũ */}
                     <div>
                         <label className="font-medium flex items-center gap-2 mb-2"><FiImage/> Thumbnail</label>
                         <input type="file" accept="image/*" required onChange={(e) => setThumbnail(e.target.files[0])} />
-                        {thumbnail && <img src={URL.createObjectURL(thumbnail)} className="mt-4 h-44 rounded-xl border object-cover" />}
+                        {thumbnail && <img src={URL.createObjectURL(thumbnail)} className="mt-4 h-44 rounded-xl border object-cover" alt="preview" />}
                     </div>
 
-                    {/* Video */}
                     <div>
                         <label className="font-medium flex items-center gap-2 mb-2"><FiVideo/> Video giới thiệu</label>
                         <input type="file" accept="video/*" required onChange={(e) => setVideo(e.target.files[0])} />

@@ -5,7 +5,6 @@ export const UserApi = {
     createUser(data) {
         return axiosClient.post("/user/register", data);
     },
-
     getAllUsers(search = "", page = 1, size = 10) {
         return axiosClient.get("/user", {
             params: {
@@ -15,7 +14,6 @@ export const UserApi = {
             }
         });
     },
-
     getUserById(id) {
         return axiosClient.get(`/user/${id}`);
     },
