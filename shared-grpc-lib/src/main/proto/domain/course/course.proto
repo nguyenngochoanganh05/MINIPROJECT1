@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.course;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.course";
+
+import "domain/common/response.proto";
+import "google/protobuf/timestamp.proto";
+
+message GetCourseByIdRequest {
+  int64 id = 1;
+}
+message GetCoursesRequest {
+  string search = 1;
+  int32 page = 2; //Paging sau
+  int32 size = 3;
+}
+message GetCoursesByIdsRequest{
+  repeated int64 ids = 1;
+}
+message GetCoursesByTeacherRequest {
+  int64 teacher_id = 1;
+}
+message SearchCourseRequest {
+  string keyword = 1;
+  int32 page = 2;
+  int32 size = 3;
+}
+message CreateCourseRequest {
+  string title = 1;
+  string description = 2;
+  double price = 3;
+  string teacher_id = 4; // Hoặc teacher_name
+  string thumbnail_url = 5;
+}
+message UpdateCourseRequest {
+  int64 id = 1;
+  string title = 2;
+  string thumbnail_url = 3 ;
+}
+message DeleteCourseRequest {
+  int64 id = 1;
+}
+message CourseResponse {
+  Course course = 1;
+  common.Response response = 2;
+}
+message CourseListResponse {
+  repeated Course course = 1;
+  common.Response response = 2;
+}
+message Course {
+  int64 id = 1;
+  string title = 2;
+  string description = 3;
+  double price = 4;
+  string teacher_name= 5;
+  string thumbnail_url = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}

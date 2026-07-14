@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.role;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.role";
+
+enum Role {
+  USER = 0;
+  INSTRUCTOR = 1;
+  ADMIN = 2;
+  SUPER_ADMIN = 3;
+}

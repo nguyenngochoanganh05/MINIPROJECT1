@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.event;
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.event";
+
+option java_outer_classname = "CourseEventProto";
+
+import "google/protobuf/timestamp.proto";
+
+message CourseCreatedEvent {
+
+  int64 course_id = 1;
+
+  int64 teacher_id = 2;
+
+  int64 organization_id = 3;
+
+  string course_title = 4;
+
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message CourseApprovedEvent {
+
+  int64 course_id = 1;
+
+  int64 teacher_id = 2;
+
+  int64 admin_id = 3;
+
+  string course_title = 4;
+
+  bool is_publised = 5;
+
+  string reason = 6;
+
+  google.protobuf.Timestamp approved_at = 7;
+}
+
+//message CourseRejectedEvent {
+//
+//  int64 course_id = 1;
+//
+//  int64 teacher_id = 2;
+//
+//  int64 admin_id = 3;
+//
+//  string course_title = 4;
+//
+//  string reason = 5;
+//
+//  google.protobuf.Timestamp rejected_at = 6;
+//}

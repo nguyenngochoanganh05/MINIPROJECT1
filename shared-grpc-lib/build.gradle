@@ -1,0 +1,38 @@
+plugins {
+    id 'java-library' // Quan trọng: Đây là project library
+    id 'com.google.protobuf' version '0.9.4' // Plugin để sinh code từ .proto
+    id 'maven-publish'
+}
+
+group = 'com.example'
+version = '1.0.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Các thư viện cần thiết để build gRPC
+    implementation 'io.grpc:grpc-netty-shaded:1.60.0'
+    implementation 'io.grpc:grpc-protobuf:1.60.0'
+    implementation 'io.grpc:grpc-stub:1.60.0'
+    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
+}
+
+// Cấu hình để sinh code từ các file .proto trong thư mục src/main/proto
+protobuf {
+    protoc { artifact = "com.google.protobuf:protoc:3.25.1" }
+    plugins {
+        grpc { artifact = "io.grpc:protoc-gen-grpc-java:1.60.0" }
+    }
+    generateProtoTasks {
+        all()*.plugins { grpc {} }
+    }
+}
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}

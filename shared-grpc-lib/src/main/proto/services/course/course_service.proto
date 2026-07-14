@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.services.course;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.services.course";
+
+import "domain/course/course.proto";
+import "domain/common/response.proto";
+service CourseService {
+  rpc GetCourseById (domain.course.GetCourseByIdRequest) returns (domain.course.CourseResponse){}
+//  rpc CreateCourse (domain.course.CreateCourseRequest) returns (domain.course.CourseResponse){}
+//  rpc UpdateCourse (domain.course.UpdateCourseRequest) returns (domain.course.CourseResponse){}
+//  rpc DeleteCourse(domain.course.DeleteCourseRequest) returns (domain.common.Response){}
+  rpc GetCourses(domain.course.GetCoursesRequest) returns (domain.course.CourseListResponse){}
+//  rpc SearchCourses(domain.course.SearchCourseRequest) returns (domain.course.CourseListResponse){}
+//  rpc GetCoursesByTeacher(domain.course.GetCoursesByTeacherRequest) returns (domain.course.CourseListResponse){}
+//  rpc GetCourseByIds (domain.course.GetCoursesByIdsRequest) returns (domain.course.CourseListResponse){}
+}

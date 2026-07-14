@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.auth;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.auth";
+
+import "domain/common/response.proto";
+import "google/protobuf/timestamp.proto";
+import "domain/role/role.proto";
+
+message LoginRequest{
+  string username = 1;
+  string password = 2;
+}
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+message ValidateTokenRequest {
+  string access_token = 1;
+}
+
+message LogoutRequest {
+  int64 user_id = 1;
+  string refresh_token = 2;
+}
+
+message AuthResponse {
+  Auth auth = 1;
+  common.Response response = 2;
+}
+message RefreshTokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+message ValidateTokenResponse {
+  bool valid = 1;
+  int64 user_id = 2;
+  role.Role roles = 3;
+  google.protobuf.Timestamp expired_at = 4;
+  common.Response response = 5;
+}
+message Auth {
+  int64 user_id = 1;
+  string username = 2;
+  string fullname = 3;
+  string avatar = 4;
+  string access_token = 5;
+  string refresh_token = 6;
+  role.Role roles = 7;
+  google.protobuf.Timestamp access_token_expired_at = 8;
+  google.protobuf.Timestamp refresh_token_expired_at = 9;
+}

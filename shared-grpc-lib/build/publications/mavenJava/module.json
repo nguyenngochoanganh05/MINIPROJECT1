@@ -1,0 +1,83 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.example",
+    "module": "shared-grpc-lib",
+    "version": "1.0.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 23,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
+          "url": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
+          "size": 450601,
+          "sha512": "944635bbb43474ae144783bd3aaa338b7b2346eb7a9172a8994473da607626d8e625c65414edf317473cc5e3c3e6f703f93f70390524727410e80bd87c5bda86",
+          "sha256": "62a72e038f36797674ac369df9f97c9989ec94b2da104b920a326c66bf6acaaf",
+          "sha1": "a5180d6796f6b689ae339bda1ec3ae01a750bace",
+          "md5": "db7b2073d5cf2ec5cf25ef89d06d8ebb"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 23,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "io.grpc",
+          "module": "grpc-netty-shaded",
+          "version": {
+            "requires": "1.60.0"
+          }
+        },
+        {
+          "group": "io.grpc",
+          "module": "grpc-protobuf",
+          "version": {
+            "requires": "1.60.0"
+          }
+        },
+        {
+          "group": "io.grpc",
+          "module": "grpc-stub",
+          "version": {
+            "requires": "1.60.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
+          "url": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
+          "size": 450601,
+          "sha512": "944635bbb43474ae144783bd3aaa338b7b2346eb7a9172a8994473da607626d8e625c65414edf317473cc5e3c3e6f703f93f70390524727410e80bd87c5bda86",
+          "sha256": "62a72e038f36797674ac369df9f97c9989ec94b2da104b920a326c66bf6acaaf",
+          "sha1": "a5180d6796f6b689ae339bda1ec3ae01a750bace",
+          "md5": "db7b2073d5cf2ec5cf25ef89d06d8ebb"
+        }
+      ]
+    }
+  ]
+}

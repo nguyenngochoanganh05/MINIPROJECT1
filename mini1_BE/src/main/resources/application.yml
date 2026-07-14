@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: course-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/miniproject1_db
+    username: postgres
+    password: 123456
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: your-google-client-id
+            client-secret: your-google-client-secret
+            scope:
+              - email
+              - profile
+  cloud:
+    function:
+      definition: courseCreatedConsumer;courseApprovedConsumer
+    stream:
+#         Định nghĩa các Bindings cho cả Producer và Consumer
+#      bindings:
+#          # Binding cho Producer (Khớp với tên bạn truyền vào StreamBridge.send)
+#        courseCreatedProducer-out-0:
+#          destination: course-created
+#          content-type: application/x-protobuf;charset=UTF-8
+#        courseApprovedProducer-out-0:
+#          destination: course-approved
+#          content-type: application/x-protobuf;charset=UTF-8
+#        courseRejectedProducer-out-0:
+#          destination: course-rejected
+#          content-type: application/x-protobuf;charset=UTF-8
+#
+#        # Binding cho Consumer (Phải khớp với tên hàm trong Spring Cloud Function)
+#        courseCreatedConsumer-in-0:
+#          destination: course-created
+#          group: course-service
+#          content-type: application/x-protobuf;charset=UTF-8
+#        courseApprovedConsumer-in-0:
+#          destination: course-approved
+#          group: course-service
+#          content-type: application/x-protobuf;charset=UTF-8
+#        courseRejectedConsumer-in-0:
+#          destination: course-rejected
+#          group: course-service
+#          content-type: application/x-protobuf;charset=UTF-8
+      kafka:
+        binder:
+          brokers: localhost:9092
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+grpc:
+  server:
+    port: 9091
+
+mqtt:
+  broker: tcp://localhost:1883
+  client-id: course-service
+  username: miniproject1
+  password: 14421695
+  qos: 1
+jwt:
+  secret: DayLaMotChuoiBimatCucKyDaiVaAnToanChoHeThongMiniProjectCuaBan12345
+  expiration: 3600000
+  refresh-expiration: 604800000
+
+minio:
+  endpoint: http://localhost:9000
+  accessKey: miniproject1
+  secretKey: qwertyuiop
+  bucketName: my-bucket1

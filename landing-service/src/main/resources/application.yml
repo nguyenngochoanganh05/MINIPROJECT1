@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: landing-service
+grpc:
+  client:
+    eduplatform-home-server:
+      address: 'static://localhost:9091'
+      enableKeepAlive: true
+      keepAliveWithoutCalls: true
+      negotiationType: plaintext
+      load-balancing-policy: pick_first
+server:
+  port: 8085

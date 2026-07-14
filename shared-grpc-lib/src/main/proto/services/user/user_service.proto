@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.services.user;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.services.user";
+
+import "domain/user/user.proto";
+
+service UserService {
+  rpc GetUserById(domain.user.GetUserByIdRequest) returns (domain.user.UserResponse){}
+  rpc GetUsers (domain.user.GetUsersRequest) returns (domain.user.UserListResponse){}
+  rpc CreateUser(domain.user.CreateUserRequest) returns (domain.user.UserResponse) {}
+  rpc UpdateUser (domain.user.UpdateUserRequest) returns (domain.user.UserResponse){}
+  rpc ChangePassword (domain.user.ChangePasswordRequest) returns (domain.user.UserResponse){}
+  rpc ResetPassword (domain.user.ResetPasswordRequest) returns (domain.user.UserResponse){}
+  rpc SearchUser (domain.user.SearchUserRequest) returns (domain.user.UserResponse){}
+  rpc UpdateUserRole (domain.user.UpdateUserRoleRequest) returns (domain.user.UserResponse){}
+  rpc UpdateUserStatus (domain.user.UpdateUserStatusRequest) returns (domain.user.UserResponse){}
+  rpc GetProfile(domain.user.GetProfileRequest) returns(domain.user.UserResponse);
+}
+

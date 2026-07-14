@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.auth;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.auth";
+
+import "domain/auth/auth.proto";
+import "domain/common/response.proto";
+service AuthService {
+  rpc Login (domain.auth.LoginRequest) returns (domain.auth.AuthResponse){}
+  rpc Logout (domain.auth.LogoutRequest) returns (domain.common.Response){}
+  rpc RefreshToken (domain.auth.RefreshTokenRequest) returns (domain.auth.RefreshTokenResponse){}
+  rpc ValidateToken (domain.auth.ValidateTokenRequest) returns (domain.auth.ValidateTokenResponse){}
+}

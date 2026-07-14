@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.user;
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.user";
+
+import "domain/common/response.proto";
+import "google/protobuf/timestamp.proto";
+import "domain/role/role.proto";
+
+message GetUserByIdRequest {
+  int64 id = 1;
+}
+message GetUsersRequest {
+  int32 page = 1;// sửa lại tích hợp Paging
+  int32 size = 2;//
+  string keyword = 3;
+}
+message CreateUserRequest{
+  string username = 1;
+  string fullname = 2;
+  string email = 3;
+  string phone_number = 4;
+  string password = 5;
+  string avatar = 6;
+}
+message UpdateUserRequest{
+  int64 id = 1;
+  string username = 2;
+  string fullname = 3;
+  string email = 4;
+  string phone_number = 5;
+  string avatar = 6;
+}
+message ChangePasswordRequest {
+  int64 id = 1;
+  string old_password = 2;
+  string new_password = 3;
+}
+message ResetPasswordRequest{
+  string email = 1;
+  string new_password = 2;
+}
+message SearchUserRequest {
+  string keyword = 1;
+  // ListResponse list = 2;
+  // Paging page = 3;
+}
+message UpdateUserRoleRequest {
+  int64 user_id = 1;
+  role.Role role = 2; // sửa lại theo Enum / proto
+}
+message UpdateUserStatusRequest {
+  int64 user_id = 1;
+  bool enabled = 2;
+}
+message GetProfileRequest{
+  int64 id = 1;
+}
+message UserResponse{
+  User user = 1;
+  common.Response response = 2;
+}
+message UserListResponse{
+  repeated User users = 1;
+  common.Response response = 2;
+}
+message User {
+  int64 id = 1;
+  string username = 2;
+  string fullname = 3;
+  string email = 4;
+  string phone_number = 5;
+  string avatar = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  role.Role role = 9;
+}

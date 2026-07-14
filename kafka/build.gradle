@@ -1,0 +1,59 @@
+plugins {
+    id 'java-library'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'maven-publish'
+}
+group = 'com.example'
+version = '1.0.0-SNAPSHOT'
+description = 'kafka'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(23)
+    }
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+    gradlePluginPortal()
+}
+ext {
+    set('springCloudVersion', "2025.1.2") // Hạ xuống bản stable tương thích
+}
+dependencyManagement {
+    imports {
+        // Import BOM của Spring Boot
+        mavenBom "org.springframework.boot:spring-boot-dependencies:4.1.0"
+        // QUAN TRỌNG: Import thêm BOM của Spring Cloud để giải quyết thư viện Cloud Stream
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+dependencies {
+    implementation 'org.springframework.kafka:spring-kafka'
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    // CẬP NHẬT PHIÊN BẢN CHO LOMBOK TRONG KHỐI TEST (NẾU CÓ DÙNG)
+    testCompileOnly 'org.projectlombok:lombok:1.18.30'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation 'org.springframework.cloud:spring-cloud-stream'
+    implementation 'org.springframework.cloud:spring-cloud-stream-binder-kafka'
+    implementation 'com.google.protobuf:protobuf-java:3.25.1'
+    implementation 'com.example:shared-grpc-lib:1.0.0-SNAPSHOT'
+}
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            // Định nghĩa thông tin tọa độ artifact khi đẩy lên kho local
+            groupId = project.group
+            artifactId = project.name // Sẽ lấy tên thư mục chứa sub-project này (Ví dụ: kafka)
+            version = project.version
+        }
+    }
+}
+tasks.named('test') {
+    useJUnitPlatform()
+}

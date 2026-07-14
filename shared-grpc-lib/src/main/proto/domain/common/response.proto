@@ -1,0 +1,15 @@
+syntax = "proto3";
+package com.hoanganh.protobuf.eduplatform.domain.common;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.common";
+
+message Response{
+  string code = 1;
+  ResponseStatus status = 2;
+  string message = 3;
+}
+enum ResponseStatus {
+  SUCCESS = 0;
+  FAILED = 1;
+}
