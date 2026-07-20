@@ -42,6 +42,7 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-kafka'
     implementation 'com.google.protobuf:protobuf-java:3.25.1'
     implementation 'com.example:shared-grpc-lib:1.0.0-SNAPSHOT'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
 }
 publishing {
     publications {

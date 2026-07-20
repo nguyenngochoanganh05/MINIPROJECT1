@@ -3,8 +3,8 @@ import { NotificationCenter } from "../component/notification/NotificationCenter
 
 function NotificationPage() {
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-        <NotificationCenter />
+  <div className="min-h-screen bg-slate-50 dark:bg-[#0f172a] transition-colors duration-200">      
+    <NotificationCenter />
 
     </div>
   );

@@ -40,9 +40,11 @@ public class CourseEntity extends BaseEntity {
     private CourseStatus status;
 
     @Column(name = "is_deleted")
+    @Builder.Default
     private boolean isDeleted = false;
 
     @Column(name = "is_public")
+    @Builder.Default
     private boolean isPublic = true;
 
 }

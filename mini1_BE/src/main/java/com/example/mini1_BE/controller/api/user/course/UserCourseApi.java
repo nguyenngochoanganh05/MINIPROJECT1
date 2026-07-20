@@ -3,6 +3,7 @@ package com.example.mini1_BE.controller.api.user.course;
 import com.example.mini1_BE.common.Paging;
 import com.example.mini1_BE.common.ValueResponse;
 import com.example.mini1_BE.controller.api.course.models.CourseResponse;
+import com.example.mini1_BE.controller.api.user.course.models.ChangeEnrollStatusRequest;
 import com.example.mini1_BE.controller.api.user.course.models.UserCourseRequest;
 import com.example.mini1_BE.controller.api.user.course.models.UserCourseResponse;
 import com.example.mini1_BE.controller.api.user.models.UserResponse;
@@ -60,6 +61,12 @@ public interface UserCourseApi {
             @RequestBody @Valid UserCourseRequest userRequest
     ); //ko xài ??
 
+    @PatchMapping("/courses/{courseId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    ValueResponse<Void> changeEnrollStatus (
+            @PathVariable("courseId") Long courseId,
+            @RequestBody ChangeEnrollStatusRequest request
+            );
     @DeleteMapping("/users/{userId}/courses/{courseId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN') or #userId == authentication.principal.id")
     ValueResponse<Void> delete(

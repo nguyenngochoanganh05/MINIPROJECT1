@@ -2,6 +2,8 @@ package com.example.mini1_BE.controller.grpc.course;
 
 import com.example.mini1_BE.controller.grpc.course.mapper.CourseGrpcMapper;
 import com.example.mini1_BE.dto.course.Course;
+import com.example.mini1_BE.dto.course.CourseSearchCriteria;
+import com.example.mini1_BE.enums.CourseStatus;
 import com.example.mini1_BE.service.course.CourseUseCaseService;
 import com.hoanganh.protobuf.eduplatform.domain.common.Response;
 import com.hoanganh.protobuf.eduplatform.domain.common.ResponseStatus;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @GrpcService
@@ -60,7 +63,11 @@ public class CourseGrpc extends CourseServiceGrpc.CourseServiceImplBase{
             size = 20;
         }
         Pageable pageable = PageRequest.of(page,size);
-            List<Course> entities = courseService.findAll(request.getSearch(), pageable).getContent();
+        CourseSearchCriteria criteria = new CourseSearchCriteria("", CourseStatus.ARCHIVED,1L,                            // organizationId (Long - thêm L)
+                null, null, null,
+                LocalDateTime.now().minusDays(7), // createdFrom (LocalDateTime - ví dụ lấy 7 ngày trước)
+                LocalDateTime.now());   
+            List<Course> entities = courseService.findAll(criteria, pageable).getContent();
             CourseListResponse.Builder builder =
                     CourseListResponse.newBuilder();
             entities.stream()

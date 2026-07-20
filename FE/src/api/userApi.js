@@ -5,13 +5,30 @@ export const UserApi = {
     createUser(data) {
         return axiosClient.post("/user/register", data);
     },
-    getAllUsers(search = "", page = 1, size = 10) {
+    getAllUsers: (params = {}) => {
+        const {
+            username = null,
+            email = null,
+            fullname = null,
+            status = null,
+            roleId = null,
+            sort = [], // Nhận mảng [ "field,direction" ]
+            page = 1,
+            size = 10
+        } = params;
+
         return axiosClient.get("/user", {
             params: {
-                search,
+                username: username || null,
+                email: email || null,
+                fullname: fullname || null,
+                status: status || null,
+                roleId: roleId || null,
+                // Chuyển mảng sort (ví dụ ["username,desc"]) thành chuỗi "username,desc" cho backend
+                sort: Array.isArray(sort) && sort.length > 0 ? sort.join(",") : null,
                 page,
-                size
-            }
+                size,
+            },
         });
     },
     getUserById(id) {

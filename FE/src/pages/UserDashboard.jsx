@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-
+import { useEffect, useState, useCallback } from "react";
 import { UserApi } from "../api/userApi";
-
 import UserTable from "../component/user/UserTable";
 import Pagination from "../component/common/Pagination";
 import { useAuth } from "../context/AuthContext";
@@ -10,215 +8,226 @@ import UserEditModal from "../component/user/UserEditModal";
 import UserDetailModal from "../component/user/UserDetailModal";
 import DeleteConfirmDialog from "../component/user/DeleteConfirmDialog";
 import UserCourseModal from "../component/user/UserCourseModal";
-import { OrganizationFileApi, OrganizationUserApi } from "../api/organizationApi";
+import { OrganizationUserApi } from "../api/organizationApi";
+import { useLanguage } from "../context/LanguageContext"; // 🌟 Đường dẫn Hook dịch thuật đa ngôn ngữ
 
 function UserDashboard() {
-    /* ===========================
-            Danh sách User
-    ============================ */
-    const { user, loading: authLoading } = useAuth(); // Lấy loading từ AuthContext
+    const { t } = useLanguage(); // 🌟 Khởi tạo hook đa ngôn ngữ
+    const { user, loading: authLoading } = useAuth(); 
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
-    /* ===========================
-            Search
-    ============================ */
+    
     const [search, setSearch] = useState("");
     const [keyword, setKeyword] = useState("");
-    /* ===========================
-            Pagination
-    ============================ */
+    
+    const [roleFilter, setRoleFilter] = useState(""); 
+    const [sortCriteria, setSortCriteria] = useState(["id,desc"]); 
+
+    // Bộ lọc tổ chức dành cho Super Admin
+    const [orgFilter, setOrgFilter] = useState(""); 
+
     const [page, setPage] = useState(1);
     const [paging, setPaging] = useState({
         page: 1,
-        size: 10,
+        size: 10, 
         totalPages: 1,
         totalElements: 0
     });
-    /* ===========================
-            Create Modal
-    ============================ */
+
     const [createOpen, setCreateOpen] = useState(false);
-    /* ===========================
-            Edit Modal
-    ============================ */
     const [editOpen, setEditOpen] = useState(false);
-    /* ==========================
-            Detail Modal
-    ============================ */
     const [detailOpen, setDetailOpen] = useState(false);
-    /* ===========================
-            Delete Dialog
-    ============================ */
     const [deleteOpen, setDeleteOpen] = useState(false);
-    /* ===========================
-            User Selected
-    =========================== */
     const [selectedUser, setSelectedUser] = useState(null);
     const [selectedUserId, setSelectedUserId] = useState(null);
-
     const [courseModalOpen, setCourseModalOpen] = useState(false);
-    /* ===========================
-            Load User
-    ============================ */
-    
-    const loadUsers = async () => {
-        // 1. Chờ auth load xong và user tồn tại
+
+    const roles = Array.isArray(user?.roleName) ? user.roleName : [user?.roleName];
+    const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN") || roles.includes("SUPER_ADMIN");
+    const isAdmin = roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
+
+    const loadUsers = useCallback(async () => {
         if (authLoading || !user) return; 
 
         try {
             setLoading(true);
             let response;
             
-            // 2. Chuẩn hóa roles thành mảng để kiểm tra (đề phòng trường hợp API trả về mảng hoặc chuỗi)
-            const roles = Array.isArray(user?.roleName) ? user.roleName : [user?.roleName];
-            
-            // 3. Kiểm tra role bằng cách dùng .includes()
-            const isSuperAdmin = roles.includes("ROLE_SUPER_ADMIN") || roles.includes("SUPER_ADMIN");
-            const isAdmin = roles.includes("ROLE_ADMIN") || roles.includes("ADMIN");
+            const apiParams = {
+                username: keyword || null, 
+                roleId: roleFilter ? Number(roleFilter) : null,
+                sort: sortCriteria,
+                page: page,
+                size: paging.size
+            };
 
             if (isSuperAdmin) {
-                // Lấy toàn bộ người dùng cho SuperAdmin
-                response = await UserApi.getAllUsers(search, page, paging.size);
+                response = await UserApi.getAllUsers(apiParams);
             } else if (isAdmin) {
-                // Kiểm tra organizationId
                 const profileRes = await UserApi.getMyProfile(); 
-                const orgId = profileRes.data?.organizationId;
+                const orgId = profileRes.data?.organizationId || profileRes?.organizationId;
+                
                 if (!orgId) {
-                    throw new Error("Tài khoản ADMIN này chưa được gán tổ chức.");
+                    throw new Error(t("adminOrgMissingError") || "Tài khoản ADMIN này chưa được gán tổ chức.");
                 }
-                // Lấy người dùng của tổ chức cụ thể
-                response = await OrganizationUserApi.getOrgUsers(
-                    orgId, 
-                    search, 
-                    page, 
-                    paging.size
-                );
+                response = await OrganizationUserApi.getOrgUsers(orgId, apiParams);
             } else {
-                throw new Error("Không có quyền truy cập danh sách người dùng.");
+                throw new Error(t("accessDeniedError") || "Không có quyền truy cập danh sách người dùng.");
             }
             
-            setUsers(response.items || []);
+            const responseData = response?.data || response;
+            const items = responseData.items || responseData.data?.items || [];
+
+            let finalItems = items;
+            let finalTotalElements = responseData.totalElements || 0;
+
+            if (isSuperAdmin && orgFilter === "none") {
+                finalItems = items.filter(
+                    (u) => !u.organizationId && !u.organizationName
+                );
+                finalTotalElements = finalItems.length;
+            }
+
+            setUsers(finalItems);
             setPaging({
-                page: response.page,
-                size: response.size,
-                totalPages: response.totalPages,
-                totalElements: response.totalElements
+                page: responseData.page || 1,
+                size: responseData.size || 10,
+                totalPages: isSuperAdmin && orgFilter === "none" ? 1 : (responseData.totalPages || 1),
+                totalElements: finalTotalElements
             });
         } catch (error) {
-            console.error("Lỗi tải danh sách:", error);
-            // Có thể thêm state để hiển thị lỗi ra giao diện cho người dùng
+            console.error("Lỗi tải danh sách người dùng:", error);
+            alert(error.message || t("loadUsersError") || "Không thể tải danh sách người dùng.");
         } finally {
             setLoading(false);
         }
-    };
+    }, [authLoading, user, isSuperAdmin, isAdmin, keyword, roleFilter, orgFilter, sortCriteria, page, paging.size, t]);
 
     useEffect(() => {
-        // Chỉ load khi auth đã xong và có user
         if (!authLoading && user) {
             loadUsers();
         }
-    }, [page, keyword, authLoading, user]);
-    /* ===========================
-            Search
-    ============================ */
+    }, [loadUsers]);
+
     const handleSearch = () => {
         setPage(1);
         setKeyword(search);
     };
-    /* ===========================
-            Create Success
-    ============================ */
+
     const handleCreateSuccess = () => {
         loadUsers();
     };
-    /* ===========================
-            Edit User
-    ============================ */
+
     const handleEdit = async (user) => {
         try {
-            const response = await UserApi.getUserById(
-                user.id
-            );
-            setSelectedUser(
-                response.data
-            );
+            const response = await UserApi.getUserById(user.id);
+            const resData = response.data?.data || response.data || response;
+            setSelectedUser(resData);
             setEditOpen(true);
         } catch (error) {
             console.error(error);
-            alert("Không lấy được dữ liệu.");
+            alert(t("fetchDataError") || "Không lấy được dữ liệu.");
         }
     };
-    /* ===========================
-            Detail User
-    ============================ */
+
     const handleDetail = (user) => {
-        setSelectedUserId(
-            user.id
-        );
+        setSelectedUserId(user.id);
         setDetailOpen(true);
     };
-    /* ===========================
-            Delete
-    ============================ */
+
     const handleDeleteClick = (user) => {
         setDeleteOpen(true);
         setSelectedUser(user);
     };
+
     const handleDeleteUser = async (id) => {
         try {
-            await UserApi.deleteUser(id);
-            alert("Xóa thành công.");
+            await OrganizationUserApi.deleteUser(id);
+            alert(t("deleteSuccess") || "Xóa thành công.");
             loadUsers();
         } catch (error) {
-            alert(
-                error.response?.data?.message ||
-                "Không thể xóa."
-            );
+            alert(error.response?.data?.message || t("deleteFailed") || "Không thể xóa.");
             throw error;
         }
     };
+
     const handleViewCourses = (user) => {
         setSelectedUserId(user.id);
         setCourseModalOpen(true);
     };
-    return (
-        <div className="min-h-screen bg-gray-100">
-            <div className="max-w-7xl mx-auto py-8 px-6">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-8">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Quản lý Người dùng</h1>
-                    <p className="text-gray-500 text-sm mt-1">Quản lý người dùng trong hệ thống</p>
-                </div>
-                <button
-                    onClick={() => setCreateOpen(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium text-sm transition-all shadow-sm"
-                >
-                    + Thêm người dùng
-                </button>
-            </div>
 
-            {/* Search Box: Thiết kế mỏng, tinh tế như ảnh */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-                <div className="flex gap-3">
-                    <input
-                        type="text"
-                        value={search}
-                        placeholder="Tìm kiếm theo tên người dùng..."
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                    />
+    return (
+        <div className="min-h-screen bg-gray-50/50 dark:bg-[#0f172a] font-sans transition-colors duration-200">
+            <div className="max-w-7xl mx-auto px-6 py-10">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                            {t("navUser") || "Quản lý Người dùng"}
+                        </h1>
+                        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                            {t("userManagementSub") || "Quản lý thành viên, giảng viên và học viên trong toàn bộ hệ thống."}
+                        </p>
+                    </div>
                     <button
-                        onClick={handleSearch}
-                        className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition"
+                        onClick={() => setCreateOpen(true)}
+                        className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-sm active:scale-95 flex items-center gap-2 cursor-pointer"
                     >
-                        Tìm kiếm
+                        + {t("addUser") || "Thêm người dùng"}
                     </button>
                 </div>
-            </div>
 
-            {/* Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                {/* Search Box & Filters Toolbar */}
+                <div className="bg-white dark:bg-[#151f32] rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 mb-6 shadow-sm flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between transition-colors duration-200">
+                    <div className="flex gap-3 flex-1">
+                        <input
+                            type="text"
+                            value={search}
+                            placeholder={t("searchUserPlaceholder") || "Tìm kiếm theo username..."}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
+                            className="flex-1 border border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-[#0f172a]/50 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white dark:focus:bg-[#0f172a] transition"
+                        />
+                        <button
+                            onClick={handleSearch}
+                            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl font-semibold text-sm transition shadow-sm active:scale-95 cursor-pointer shrink-0"
+                        >
+                            {t("searchButton") || "Tìm kiếm"}
+                        </button>
+                    </div>
+                    
+                    <div className="flex flex-col sm:flex-row gap-3 items-center">
+                        {/* CHỈ HIỂN THỊ BỘ LỌC TỔ CHỨC NẾU LÀ SUPER ADMIN */}
+                        {isSuperAdmin && (
+                            <div className="min-w-[210px] w-full sm:w-auto">
+                                <select
+                                    value={orgFilter}
+                                    onChange={(e) => { setOrgFilter(e.target.value); setPage(1); }}
+                                    className="w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]/50 text-slate-700 dark:text-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition"
+                                >
+                                    <option value="">{t("allOrganizations") || "Tất cả các tổ chức"}</option>
+                                    <option value="none">{t("noOrganization") || "Không thuộc tổ chức nào"}</option>
+                                </select>
+                            </div>
+                        )}
+
+                        {/* SELECT BOX LỌC VAI TRÒ */}
+                        <div className="min-w-[180px] w-full sm:w-auto">
+                            <select
+                                value={roleFilter}
+                                onChange={(e) => { setRoleFilter(e.target.value); setPage(1); }}
+                                className="w-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]/50 text-slate-700 dark:text-slate-300 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition"
+                            >
+                                <option value="">{t("allRoles") || "Tất cả vai trò"}</option>
+                                <option value="4">{t("roleStudent") || "Học viên (STUDENT)"}</option>
+                                <option value="3">{t("roleInstructor") || "Giảng viên (INSTRUCTOR)"}</option>
+                                <option value="2">{t("roleAdmin") || "Quản trị viên (ADMIN)"}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Table Component */}
                 <UserTable
                     users={users}
                     loading={loading}
@@ -226,63 +235,48 @@ function UserDashboard() {
                     onEdit={handleEdit}
                     onDelete={handleDeleteClick}
                     onViewCourses={handleViewCourses}
+                    sortCriteria={sortCriteria} 
+                    onSortChange={setSortCriteria}
+                    onPageChange={setPage}
                 />
                 
-                {/* Pagination (Tùy chỉnh màu sắc cho nhẹ nhàng hơn) */}
+                {/* Footer Phân trang */}
                 {!loading && users.length > 0 && (
-                    <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-                        <div className="text-sm text-gray-500">
-                            Tổng số người dùng: <span className="font-semibold text-gray-900">{paging.totalElements}</span>
+                    <div className="px-6 py-4 mt-6 border-t border-slate-200/60 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 transition-colors duration-200">
+                        <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+                            {t("totalDisplayPrefix") || "Tổng cộng hiển thị:"}{" "}
+                            <span className="text-slate-800 dark:text-slate-200 font-bold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                {paging.totalElements}
+                            </span>{" "}
+                            {t("totalDisplaySuffix") || "người dùng"}
                         </div>
-                        <Pagination
-                            currentPage={paging.page}
-                            totalPages={paging.totalPages}
-                            onPageChange={setPage}
-                        />
+                        {orgFilter !== "none" && (
+                            <Pagination
+                                currentPage={paging.page} 
+                                totalPages={paging.totalPages}
+                                onPageChange={setPage}
+                            />
+                        )}
                     </div>
                 )}
             </div>
-        </div>
-            {/* Create */}
-            <UserCreateModal
-                open={createOpen}
-                onClose={() => setCreateOpen(false)}
-                onSuccess={handleCreateSuccess}
-            />
-            {/* Edit */}
+
+            {/* Modals */}
+            <UserCreateModal open={createOpen} onClose={() => setCreateOpen(false)} onSuccess={handleCreateSuccess} />
             <UserEditModal
                 open={editOpen}
                 user={selectedUser}
-                onClose={() => {
-                    setEditOpen(false);
-                    setSelectedUser(null);
-                }}
+                onClose={() => { setEditOpen(false); setSelectedUser(null); }}
                 onSuccess={loadUsers}
             />
-            {/* Detail */}
-            <UserDetailModal
-                open={detailOpen}
-                userId={selectedUserId}
-                onClose={() => {
-                    setDetailOpen(false);
-                    setSelectedUserId(null);
-                }}
-            />
-            {/* Delete */}
+            <UserDetailModal open={detailOpen} userId={selectedUserId} onClose={() => { setDetailOpen(false); setSelectedUserId(null); }} />
             <DeleteConfirmDialog
                 open={deleteOpen}
                 user={selectedUser}
-                onClose={() => {
-                    setDeleteOpen(false);
-                    setSelectedUser(null);
-                }}
+                onClose={() => { setDeleteOpen(false); setSelectedUser(null); }}
                 onConfirm={handleDeleteUser}
             />
-            <UserCourseModal 
-                open={courseModalOpen} 
-                userId={selectedUserId} 
-                onClose={() => setCourseModalOpen(false)} 
-            />
+            <UserCourseModal open={courseModalOpen} userId={selectedUserId} onClose={() => setCourseModalOpen(false)} />
         </div>
     );
 }

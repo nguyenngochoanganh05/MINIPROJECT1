@@ -5,7 +5,7 @@ export const NotifyApi ={
           params: { page, size }
         });
   },
-    markAsRead: (id) => {
+    getDetail: (id) => {
         return axios.patch(`notifications/${id}/read`);
   }
 };

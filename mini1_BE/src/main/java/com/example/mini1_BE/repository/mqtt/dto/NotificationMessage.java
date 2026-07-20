@@ -5,7 +5,7 @@ import lombok.*;
 @Builder
 
 public record NotificationMessage(
-    Long sendId,
+    Long senderId,
     Long receiverId,
     String title,
     String content,

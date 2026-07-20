@@ -1,9 +1,11 @@
 package com.example.mini1_BE.service.course;
 
 import com.example.mini1_BE.dto.course.Course;
+import com.example.mini1_BE.dto.course.CourseSearchCriteria;
 import com.example.mini1_BE.repository.database.course.CourseEntity;
 import com.example.mini1_BE.repository.database.course.CourseMapper;
 import com.example.mini1_BE.repository.database.course.CourseRepository;
+import com.example.mini1_BE.repository.database.course.CourseSpecification;
 import com.example.mini1_BE.repository.database.organization.OrganizationEntity;
 import com.example.mini1_BE.repository.database.organization.OrganizationRepository;
 import com.example.mini1_BE.repository.database.organization.course.OrganizationCourseEntity;
@@ -17,9 +19,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,25 +36,9 @@ public class CourseQueryService {
     OrganizationCourseRepository organizationCourseRepository;
     UserRepository userRepository;
 
-    @Transactional
-    Page<Course> findAll(String search, Pageable pageable){
-//        List<CourseEntity> list = courseRepository.findAll(search);
-//        return courseMapper.toDtos(list);
-//        Page<CourseEntity> page = courseRepository.findAll(search, pageable);
-//
-//        return page.map(courseEntity -> {
-//            UserEntity teacher = userRepository.findById(courseEntity.getTeacherId())
-//                    .orElseThrow(()->new RuntimeException("Không tìm thấy giáo viên"));
-//            String teacherName = teacher.getFullname();
-//            OrganizationCourseEntity organizationCourse = organizationCourseRepository.findByCourseId(courseEntity.getId())
-//                    .orElseThrow(()->new RuntimeException("Không tìm thấy"));
-//            Long orgId = organizationCourse.getOrganizationId();
-//            OrganizationEntity organizationEntity = organizationRepository.findById(orgId)
-//                    .orElseThrow(()->new RuntimeException("Không tìm thấy tổ chức"));
-//            String orgName = organizationEntity.getName();
-//            return courseMapper.toDto(courseEntity, teacherName, orgId, orgName);
-//        } );
-        Page<CourseEntity> page = courseRepository.findAll(search, pageable);
+    Page<Course> findAll(CourseSearchCriteria criteria, Pageable pageable){
+        Specification<CourseEntity> spec = CourseSpecification.withCriteria(criteria);
+        Page<CourseEntity> page = courseRepository.findAll(spec, pageable);
         if (page.isEmpty()) return page.map(c -> null);
 
         // 1. Thu thập tất cả ID cần thiết từ trang hiện tại
@@ -86,7 +71,6 @@ public class CourseQueryService {
         });
     }
 
-    @Transactional
     Course findById(Long id){
         CourseEntity courseEntity = courseRepository.findById(id)
                 .orElseThrow(()-> new RuntimeException("Không tìm thấy Khóa học với id:" + id));
@@ -102,9 +86,9 @@ public class CourseQueryService {
         return courseMapper.toDto(courseEntity, teacherName, orgId, orgName);
     }
 
-    @Transactional
-    public Page<Course> findByTeacherId(Long teacherId, Pageable pageable) {
-        Page<CourseEntity> page = courseRepository.findByTeacherId(teacherId,pageable);
+    public Page<Course> findByTeacherId(Long teacherId, CourseSearchCriteria criteria, Pageable pageable) {
+        Specification<CourseEntity> spec = CourseSpecification.withCriteria(criteria);
+        Page<CourseEntity> page = courseRepository.findByTeacherId(teacherId, spec , pageable);
         UserEntity teacher = userRepository.findById(teacherId)
                 .orElseThrow(()->new RuntimeException("Không tìm thấy giáo viên"));
         String teacherName = teacher.getFullname();
@@ -118,9 +102,11 @@ public class CourseQueryService {
         } );
     }
 
-    @Transactional
-    public Page<Course> findPublish(String search, Pageable pageable) {
-        Page<CourseEntity> page = courseRepository.findAllByStatus(search, pageable);
+    public Page<Course> findPublic(CourseSearchCriteria criteria, Pageable pageable) {
+        Specification<CourseEntity> spec = Specification
+                .where(CourseSpecification.withCriteria(criteria))
+                .and(CourseSpecification.isPubliclyVisible());
+        Page<CourseEntity> page = courseRepository.findAll(spec, pageable);
         if (page.isEmpty()) return page.map(c -> null);
 
         // 1. Thu thập tất cả ID cần thiết từ trang hiện tại

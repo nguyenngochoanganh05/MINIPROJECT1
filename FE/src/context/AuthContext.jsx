@@ -3,19 +3,24 @@ import { createContext, useState, useEffect, useContext } from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
+    const [user, setUser] = useState(() => {
         const userData = localStorage.getItem("user");
         if (userData && userData !== "undefined") {
             try {
-                setUser(JSON.parse(userData));
+                return JSON.parse(userData);
             } catch (error) {
                 console.error("Dữ liệu user trong localStorage bị lỗi:", error);
                 localStorage.removeItem("user");
             }
         }
+        return null;
+    });
+
+    // loading ban đầu sẽ phụ thuộc vào việc đã có user sẵn chưa
+    const [loading, setLoading] = useState(!user);
+
+    useEffect(() => {
+        // Nếu state đã có user từ hàm khởi tạo phía trên, tắt loading luôn
         setLoading(false);
     }, []);
 

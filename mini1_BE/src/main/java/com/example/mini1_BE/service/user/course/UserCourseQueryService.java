@@ -5,6 +5,7 @@ import com.example.mini1_BE.dto.user.User;
 import com.example.mini1_BE.dto.user.course.UserCourse;
 import com.example.mini1_BE.repository.database.course.CourseEntity;
 import com.example.mini1_BE.repository.database.course.CourseMapper;
+import com.example.mini1_BE.repository.database.course.CourseRepository;
 import com.example.mini1_BE.repository.database.organization.OrganizationEntity;
 import com.example.mini1_BE.repository.database.organization.OrganizationRepository;
 import com.example.mini1_BE.repository.database.organization.course.OrganizationCourseEntity;
@@ -22,8 +23,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,13 +38,33 @@ public class UserCourseQueryService {
     UserRepository userRepository;
     OrganizationCourseRepository organizationCourseRepository;
     OrganizationRepository organizationRepository;
+    CourseRepository courseRepository;
     public Page<UserCourse> findAll(String search, Pageable pageable){
-        Page<UserCourseEntity> userCourseEntities = userCourseRepository.findAll(search,pageable);
-        return userCourseEntities.map(userCourseMapper::toDto);
+        Page<UserCourseEntity> userCourseEntities = userCourseRepository.findAll(search, pageable);
+
+        if (userCourseEntities.isEmpty()) {
+            return Page.empty();
+        }
+
+        Set<Long> courseIds = userCourseEntities.stream()
+                .map(UserCourseEntity::getCourseId)
+                .collect(Collectors.toSet());
+
+        // Lấy map tên khóa học: <ID, Title>
+        Map<Long, String> courseNameMap = courseRepository.findAllById(courseIds).stream()
+                .collect(Collectors.toMap(CourseEntity::getId, CourseEntity::getTitle));
+
+        // Map sang DTO và gán tên khóa học
+        return userCourseEntities.map(entity -> {
+            // Sử dụng getOrDefault để tránh null hoặc gán giá trị mặc định nếu không tìm thấy
+            String courseName = courseNameMap.getOrDefault(entity.getCourseId(), "N/A");
+            return userCourseMapper.toDto(entity, courseName);
+        });
     }
     public UserCourse findById(Long id){
+        CourseEntity course = courseRepository.findById(id).orElseThrow(()->new RuntimeException("Không tìm thấy khóa học"));
         return userCourseRepository.findById(id)
-                .map(userCourseMapper::toDto)
+                .map(courseEntity -> userCourseMapper.toDto(courseEntity, course.getTitle()))
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy"));
     }
 

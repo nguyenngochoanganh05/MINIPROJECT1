@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { OrganizationApi } from "../../api/organizationApi";
+import { useLanguage } from "../../context/LanguageContext"; // 🌟 Tích hợp Hệ thống Đa ngôn ngữ
+import { AlertTriangle } from "lucide-react"; // Thay thế emoji bằng icon SVG mượt mà hơn
 
 function DeleteOrganizationDialog({
     open,
@@ -7,172 +9,89 @@ function DeleteOrganizationDialog({
     onClose,
     onSuccess,
 }) {
-
+    const { t } = useLanguage(); // Khởi tạo hook dịch thuật hệ thống
     const [loading, setLoading] = useState(false);
 
     if (!open || !organization) return null;
 
     const handleDelete = async () => {
-
         try {
-
             setLoading(true);
-
             await OrganizationApi.delete(organization.id);
-
-            alert("Xóa tổ chức thành công.");
-
+            alert(t("deleteOrgSuccess") || "Xóa tổ chức thành công.");
             onSuccess();
-
             onClose();
-
         } catch (error) {
-
             console.error(error);
-
             alert(
                 error.response?.data?.message ||
+                t("deleteOrgError") ||
                 "Không thể xóa tổ chức."
             );
-
         } finally {
-
             setLoading(false);
-
         }
-
     };
 
     return (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-fade-in">
+            {/* Vùng bấm ra ngoài để đóng modal an toàn */}
+            <div className="absolute inset-0" onClick={!loading ? onClose : undefined} />
 
-        <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
-
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-
+            {/* Container chính của Dialog */}
+            <div className="bg-white dark:bg-[#151f32] border dark:border-slate-800 rounded-2xl shadow-xl w-full max-w-md overflow-hidden relative transform scale-100 transition-all duration-300 animate-zoom-in">
                 <div className="p-6">
-
+                    {/* Vùng hiển thị Icon Cảnh báo */}
                     <div className="flex justify-center">
-
-                        <div
-                            className="
-                                w-20
-                                h-20
-                                rounded-full
-                                bg-red-100
-                                flex
-                                items-center
-                                justify-center
-                                text-5xl
-                            "
-                        >
-                            ⚠️
+                        <div className="w-16 h-16 rounded-full bg-red-50 dark:bg-red-950/30 flex items-center justify-center text-red-600 dark:text-red-400 border border-red-100 dark:border-red-900/30">
+                            <AlertTriangle size={32} />
                         </div>
-
                     </div>
 
-                    <h2
-                        className="
-                            text-2xl
-                            font-bold
-                            text-center
-                            mt-5
-                        "
-                    >
-                        Xóa tổ chức
+                    {/* Tiêu đề thông báo */}
+                    <h2 className="text-xl font-bold text-center text-slate-900 dark:text-white mt-5">
+                        {t("deleteOrgTitle") || "Xóa tổ chức"}
                     </h2>
 
-                    <p
-                        className="
-                            text-center
-                            text-gray-600
-                            mt-4
-                        "
-                    >
-                        Bạn có chắc chắn muốn xóa tổ chức
+                    {/* Nội dung cảnh báo */}
+                    <p className="text-center text-slate-500 dark:text-slate-400 mt-3 text-sm">
+                        {t("deleteOrgConfirm") || "Bạn có chắc chắn muốn xóa tổ chức"}
                     </p>
 
-                    <p
-                        className="
-                            text-center
-                            text-red-600
-                            font-bold
-                            text-lg
-                            mt-2
-                        "
-                    >
+                    {/* Tên tổ chức cần xóa */}
+                    <p className="text-center text-rose-600 dark:text-rose-400 font-bold text-base mt-1.5 break-words px-4">
                         {organization.name}
                     </p>
 
-                    <div
-                        className="
-                            bg-red-50
-                            border
-                            border-red-200
-                            rounded-lg
-                            p-4
-                            mt-6
-                        "
-                    >
-                        <p className="text-red-700 text-sm">
-
-                            Hành động này không thể hoàn tác.
-
+                    {/* Hộp nhắc nhở nguy hiểm */}
+                    <div className="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900/30 rounded-xl p-3.5 mt-5">
+                        <p className="text-rose-700 dark:text-rose-400 text-xs text-center font-medium">
+                            {t("irreversibleAction") || "Hành động này không thể hoàn tác."}
                         </p>
-
                     </div>
 
-                    <div
-                        className="
-                            flex
-                            justify-end
-                            gap-3
-                            mt-8
-                        "
-                    >
-
+                    {/* Các nút tương tác điều khiển */}
+                    <div className="flex justify-end gap-3 mt-6 pt-2">
                         <button
                             onClick={onClose}
                             disabled={loading}
-                            className="
-                                px-5
-                                py-2
-                                rounded-lg
-                                bg-gray-200
-                                hover:bg-gray-300
-                            "
+                            className="px-4 py-2.5 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
-                            Hủy
+                            {t("cancel") || "Hủy"}
                         </button>
 
                         <button
                             onClick={handleDelete}
                             disabled={loading}
-                            className="
-                                px-5
-                                py-2
-                                rounded-lg
-                                bg-red-600
-                                hover:bg-red-700
-                                text-white
-                            "
+                            className="px-5 py-2.5 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-rose-500/10 active:scale-98 min-w-[90px] flex items-center justify-center"
                         >
-                            {
-                                loading
-                                    ? "Đang xóa..."
-                                    : "Xóa"
-                            }
+                            {loading ? (t("deleting") || "Đang xóa...") : (t("delete") || "Xóa")}
                         </button>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
     );
-
 }
 
 export default DeleteOrganizationDialog;

@@ -15,7 +15,8 @@ import java.time.LocalDateTime;
 public class UserCourseResponse {
     Long id;
     Long userId;
+    Long courseId;
     String courseName;
-    LocalDateTime registationDate;
+    LocalDateTime createdAt;
     String status;
 }

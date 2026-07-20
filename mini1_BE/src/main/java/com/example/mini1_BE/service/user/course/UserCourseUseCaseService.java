@@ -3,6 +3,7 @@ package com.example.mini1_BE.service.user.course;
 
 import com.example.mini1_BE.dto.course.Course;
 import com.example.mini1_BE.dto.user.User;
+import com.example.mini1_BE.dto.user.course.ChangeEnrollStatus;
 import com.example.mini1_BE.dto.user.course.UserCourse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,21 +27,21 @@ public class UserCourseUseCaseService {
         return userCourseCommandService.create(userCourse);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<UserCourse> findAll(String search, Pageable pageable){
         return userCourseQueryService.findAll(search, pageable);
     }
-    @Transactional
+    @Transactional(readOnly = true)
     public UserCourse findById(Long id){
         return userCourseQueryService.findById(id);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<Course> findByIdUserId(Long userId, Pageable pageable){
         return userCourseQueryService.findByIdUserId(userId, pageable);
     }
 
-    @Transactional
+    @Transactional (readOnly = true)
     public Page<User> findByIdCourseId(Long courseId, Pageable pageable){
         return userCourseQueryService.findByIdCourseId(courseId, pageable);
     }
@@ -53,5 +54,10 @@ public class UserCourseUseCaseService {
     @Transactional
     public void delete(Long userId,Long courseId){
         userCourseCommandService.delete(userId,courseId);
+    }
+
+    @Transactional
+    public void changeEnrollStatus(Long courseId, ChangeEnrollStatus status) {
+        userCourseCommandService.changeEnrollStatus(courseId,status);
     }
 }

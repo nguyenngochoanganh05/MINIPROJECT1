@@ -12,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -23,16 +24,16 @@ public class NotificationController implements NotificationApi {
     NotificationUseCaseService notificationUseCaseService;
     NotificationModelMapper notificationModelMapper;
     @Override
-    public Paging<NotificationResponse> getById(Long id, int page, int size) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<Notification> notificationPage = notificationUseCaseService.getById(id, pageable);
+    public Paging<NotificationResponse> getByReceiverId(Long id, int page, int size) {
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
+        Page<Notification> notificationPage = notificationUseCaseService.getByReceiverId(id, pageable);
         List<NotificationResponse> list = notificationModelMapper.toModels(notificationPage.getContent());
         return Paging.fromSpringPage(notificationPage.map(notificationModelMapper::toModel),list);
     }
 
     @Override
-    public ValueResponse<Void> markAsRead(Long id) {
-        notificationUseCaseService.markAsRead(id);
-        return ValueResponse.of(null);
+    public ValueResponse<NotificationResponse> getDetail(Long id) {
+        Notification notification = notificationUseCaseService.getDetail(id);
+        return ValueResponse.of(notificationModelMapper.toModel(notification));
     }
 }

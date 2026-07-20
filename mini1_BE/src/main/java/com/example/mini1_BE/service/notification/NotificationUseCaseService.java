@@ -16,12 +16,13 @@ public class NotificationUseCaseService {
     NotificationQueryService notificationQueryService;
     NotificationCommandService notificationCommandService;
     @Transactional
-    public Page<Notification> getById(Long id, Pageable pageable) {
-        return notificationQueryService.getById(id,pageable);
+    public Page<Notification> getByReceiverId(Long id, Pageable pageable) {
+        return notificationQueryService.getByReceiverId(id,pageable);
     }
 
     @Transactional
-    public void markAsRead(Long id) {
-        notificationCommandService.markAsRead(id);
+    public Notification getDetail(Long id) {
+
+        return notificationCommandService.getDetail(id);
     }
 }

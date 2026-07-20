@@ -21,8 +21,12 @@ public interface UserApi {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
     Paging<UserResponse> findAll(
-            @RequestParam(name = "search", defaultValue = "") String search,
-
+            @RequestParam(required = false) String username,
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) String fullname,
+            @RequestParam(required = false) AccountStatus status,
+            @RequestParam(required = false) Long roleId,
+            @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "10") int size);
 

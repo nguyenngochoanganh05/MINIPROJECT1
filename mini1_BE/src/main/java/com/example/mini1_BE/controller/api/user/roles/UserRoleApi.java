@@ -23,7 +23,7 @@ public interface UserRoleApi {
     ValueResponse<UserRoleResponse> findByUserId(@PathVariable("userId") Long userId);
 
     @PatchMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')")
     ValueResponse<Void> updateRole (@PathVariable("userId") Long userId, @RequestBody @Valid UserRoleRequest userRoleRequest);
 
     @DeleteMapping("/user/{userId}")

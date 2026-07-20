@@ -8,6 +8,8 @@ import com.example.mini1_BE.controller.api.course.models.CourseRequest;
 import com.example.mini1_BE.controller.api.course.models.CourseResponse;
 import com.example.mini1_BE.dto.course.ChangeStatus;
 import com.example.mini1_BE.dto.course.Course;
+import com.example.mini1_BE.dto.course.CourseSearchCriteria;
+import com.example.mini1_BE.enums.CourseStatus;
 import com.example.mini1_BE.service.course.CourseUseCaseService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -17,9 +19,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -41,11 +45,21 @@ public class CourseController implements CourseApi {
     }
 
     @Override
-    public Paging<CourseResponse> findAll(String search, int page, int size){
-        Pageable pageable = PageRequest.of(page - 1, size);
-//        List<Course> courses = courseUseCaseService.findAll(search);
-//        List<CourseResponse> list = courseModelMapper.toModels(courses);
-        Page<Course> coursePage = courseUseCaseService.findAll(search, pageable);
+    public Paging<CourseResponse> findAll( String title, CourseStatus status, Long organizationId, Long teacherId, LocalDateTime createdFrom, LocalDateTime createdTo, String sort, int page, int size){
+        Sort sorting = Sort.unsorted();
+        if (sort != null && !sort.isEmpty()) {
+            String[] parts = sort.split(",");
+            String property = parts[0];
+            // Mặc định là ASC nếu không có phần thứ 2 hoặc không phải desc
+            Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1]))
+                    ? Sort.Direction.DESC : Sort.Direction.ASC;
+            sorting = Sort.by(direction, property);
+        }
+        Pageable pageable = PageRequest.of(Math.max(0, page - 1), size, sorting);
+        CourseSearchCriteria criteria = new CourseSearchCriteria(
+                title, status, teacherId, null, null, null, createdFrom, createdTo
+        );
+        Page<Course> coursePage = courseUseCaseService.findAll(criteria, pageable);
 
         List<CourseResponse> responses =
                 courseModelMapper.toModels(coursePage.getContent());
@@ -53,9 +67,21 @@ public class CourseController implements CourseApi {
         return Paging.fromSpringPage(coursePage.map(courseModelMapper::toModel), responses);    }
 
     @Override
-    public Paging<CourseResponse> findPublish(String search, int page, int size) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<Course> coursePage = courseUseCaseService.findPublish(search, pageable);
+    public Paging<CourseResponse> findPublic(String title, CourseStatus status, Long organizationId, Long teacherId, LocalDateTime createdFrom, LocalDateTime createdTo, String sort, int page, int size) {
+        Sort sorting = Sort.unsorted();
+        if (sort != null && !sort.isEmpty()) {
+            String[] parts = sort.split(",");
+            String property = parts[0];
+            // Mặc định là ASC nếu không có phần thứ 2 hoặc không phải desc
+            Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1]))
+                    ? Sort.Direction.DESC : Sort.Direction.ASC;
+            sorting = Sort.by(direction, property);
+        }
+        Pageable pageable = PageRequest.of(Math.max(0, page - 1), size, sorting);
+        CourseSearchCriteria criteria = new CourseSearchCriteria(
+                title, status, teacherId, true, null,null, createdFrom, createdTo
+        );
+        Page<Course> coursePage = courseUseCaseService.findPublic(criteria, pageable);
 
         List<CourseResponse> responses =
                 courseModelMapper.toModels(coursePage.getContent());
@@ -64,9 +90,21 @@ public class CourseController implements CourseApi {
     }
 
     @Override
-    public Paging<CourseResponse> findByTeacherId(Long teacherId, int page, int size) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<Course> coursePage = courseUseCaseService.findByTeacherId(teacherId, pageable);
+    public Paging<CourseResponse> findByTeacherId(Long teacherId, String title, CourseStatus status, Long organizationId, LocalDateTime createdFrom, LocalDateTime createdTo, String sort, int page, int size) {
+        Sort sorting = Sort.unsorted();
+        if (sort != null && !sort.isEmpty()) {
+            String[] parts = sort.split(",");
+            String property = parts[0];
+            // Mặc định là ASC nếu không có phần thứ 2 hoặc không phải desc
+            Sort.Direction direction = (parts.length > 1 && "desc".equalsIgnoreCase(parts[1]))
+                    ? Sort.Direction.DESC : Sort.Direction.ASC;
+            sorting = Sort.by(direction, property);
+        }
+        Pageable pageable = PageRequest.of(Math.max(0, page - 1), size, sorting);
+        CourseSearchCriteria criteria = new CourseSearchCriteria(
+                title, status, teacherId, null, null, null, createdFrom, createdTo
+        );
+        Page<Course> coursePage = courseUseCaseService.findByTeacherId(teacherId, criteria, pageable);
         List<CourseResponse> responses = courseModelMapper.toModels(coursePage.getContent());
         return Paging.fromSpringPage(coursePage.map(courseModelMapper::toModel),responses);
     }

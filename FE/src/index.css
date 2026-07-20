@@ -1,3 +1,27 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* 🌟 Cấu hình Dark Mode dựa trên class chuẩn của Tailwind v4 */
+@theme {
+  --animate-slide-in: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Xóa dòng @variant cũ đi, thay bằng cấu hình biến dark */
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+@layer utilities {
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  .animate-slide-in {
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}

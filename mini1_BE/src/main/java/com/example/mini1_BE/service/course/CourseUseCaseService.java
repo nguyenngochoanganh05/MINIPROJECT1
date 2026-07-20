@@ -2,6 +2,7 @@ package com.example.mini1_BE.service.course;
 
 import com.example.mini1_BE.dto.course.ChangeStatus;
 import com.example.mini1_BE.dto.course.Course;
+import com.example.mini1_BE.dto.course.CourseSearchCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,16 +24,21 @@ public class CourseUseCaseService {
         return courseCommandService.create(request, thumbnail, video);
     }
 
-    @Transactional
-    public Page<Course> findAll(String search, Pageable pageable){
-        return courseQueryService.findAll(search, pageable);
+    @Transactional (readOnly = true)
+    public Page<Course> findAll(CourseSearchCriteria criteria, Pageable pageable){
+        return courseQueryService.findAll(criteria, pageable);
     }
 
-    @Transactional
-    public Page<Course> findByTeacherId(Long teacherId, Pageable pageable) {
-        return courseQueryService.findByTeacherId(teacherId,pageable);
+    @Transactional (readOnly = true)
+    public Page<Course> findPublic(CourseSearchCriteria criteria, Pageable pageable) {
+        return courseQueryService.findPublic(criteria, pageable);
     }
-    @Transactional
+
+    @Transactional (readOnly = true)
+    public Page<Course> findByTeacherId(Long teacherId, CourseSearchCriteria criteria , Pageable pageable) {
+        return courseQueryService.findByTeacherId(teacherId, criteria, pageable);
+    }
+    @Transactional (readOnly = true)
     public Course findById(Long Id){
         return courseQueryService.findById(Id);
     }
@@ -52,8 +58,5 @@ public class CourseUseCaseService {
         courseCommandService.changeCourseStatus(id, request);
     }
 
-    @Transactional
-    public Page<Course> findPublish(String search, Pageable pageable) {
-        return courseQueryService.findPublish(search, pageable);
-    }
+
 }

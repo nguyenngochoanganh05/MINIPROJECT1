@@ -27,11 +27,11 @@
         {
           "name": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
           "url": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
-          "size": 450601,
-          "sha512": "944635bbb43474ae144783bd3aaa338b7b2346eb7a9172a8994473da607626d8e625c65414edf317473cc5e3c3e6f703f93f70390524727410e80bd87c5bda86",
-          "sha256": "62a72e038f36797674ac369df9f97c9989ec94b2da104b920a326c66bf6acaaf",
-          "sha1": "a5180d6796f6b689ae339bda1ec3ae01a750bace",
-          "md5": "db7b2073d5cf2ec5cf25ef89d06d8ebb"
+          "size": 476670,
+          "sha512": "e64e40825b076f054ba087ffc052e3f710f4207fd0dc0672b4bfc96041784cc5c1c38a99154791314b329ccbf5be02f4a7c577a7886bf403a5355696d195c79c",
+          "sha256": "560944adb61dcbde3caa7818a852a45f1a96393fc8a62ce777e4dbc86f8cd4cc",
+          "sha1": "80a079f50395893e381b9bc7d5f68057ad682b88",
+          "md5": "f5c2c2f5c852deb7d35d2024724872b7"
         }
       ]
     },
@@ -71,11 +71,11 @@
         {
           "name": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
           "url": "shared-grpc-lib-1.0.0-SNAPSHOT.jar",
-          "size": 450601,
-          "sha512": "944635bbb43474ae144783bd3aaa338b7b2346eb7a9172a8994473da607626d8e625c65414edf317473cc5e3c3e6f703f93f70390524727410e80bd87c5bda86",
-          "sha256": "62a72e038f36797674ac369df9f97c9989ec94b2da104b920a326c66bf6acaaf",
-          "sha1": "a5180d6796f6b689ae339bda1ec3ae01a750bace",
-          "md5": "db7b2073d5cf2ec5cf25ef89d06d8ebb"
+          "size": 476670,
+          "sha512": "e64e40825b076f054ba087ffc052e3f710f4207fd0dc0672b4bfc96041784cc5c1c38a99154791314b329ccbf5be02f4a7c577a7886bf403a5355696d195c79c",
+          "sha256": "560944adb61dcbde3caa7818a852a45f1a96393fc8a62ce777e4dbc86f8cd4cc",
+          "sha1": "80a079f50395893e381b9bc7d5f68057ad682b88",
+          "md5": "f5c2c2f5c852deb7d35d2024724872b7"
         }
       ]
     }

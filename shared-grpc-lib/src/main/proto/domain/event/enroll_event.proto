@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package com.hoanganh.protobuf.eduplatform.domain.event;
+
+option java_multiple_files = true;
+option java_package = "com.hoanganh.protobuf.eduplatform.domain.event";
+
+option java_outer_classname = "EnrollEventProto";
+
+import "google/protobuf/timestamp.proto";
+
+message CreatedEnrollEvent {
+  int64 course_id = 1;
+
+  int64 user_id = 2;
+
+  int64 organization_id = 3;
+
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message EnrollApprovedEvent {
+  int64 enrollment_id = 1;
+
+  int64 user_id = 2;
+
+  int64 admin_id = 3;
+
+  int64 course_id = 4;
+
+  bool is_approved = 5;       // true: Duyệt, false: Từ chối
+
+  string reason = 6;
+
+  google.protobuf.Timestamp approved_at = 7;
+}

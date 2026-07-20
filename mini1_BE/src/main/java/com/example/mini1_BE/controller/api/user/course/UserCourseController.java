@@ -5,6 +5,7 @@ import com.example.mini1_BE.common.Paging;
 import com.example.mini1_BE.common.ValueResponse;
 import com.example.mini1_BE.controller.api.course.models.CourseModelMapper;
 import com.example.mini1_BE.controller.api.course.models.CourseResponse;
+import com.example.mini1_BE.controller.api.user.course.models.ChangeEnrollStatusRequest;
 import com.example.mini1_BE.controller.api.user.course.models.UserCourseModelMapper;
 import com.example.mini1_BE.controller.api.user.course.models.UserCourseRequest;
 import com.example.mini1_BE.controller.api.user.course.models.UserCourseResponse;
@@ -12,6 +13,7 @@ import com.example.mini1_BE.controller.api.user.models.UserModelMapper;
 import com.example.mini1_BE.controller.api.user.models.UserResponse;
 import com.example.mini1_BE.dto.course.Course;
 import com.example.mini1_BE.dto.user.User;
+import com.example.mini1_BE.dto.user.course.ChangeEnrollStatus;
 import com.example.mini1_BE.dto.user.course.UserCourse;
 import com.example.mini1_BE.service.user.course.UserCourseUseCaseService;
 import lombok.AccessLevel;
@@ -78,6 +80,13 @@ public class UserCourseController implements UserCourseApi {
     public ValueResponse<Void> update(Long userId, Long courseId, UserCourseRequest userRequest){
         UserCourse userCourse = userCourseModelMapper.toDto(userRequest);
         userCourseUseCaseService.update(userId,courseId,userCourse);
+        return ValueResponse.of(null);
+    }
+
+    @Override
+    public ValueResponse<Void> changeEnrollStatus(Long courseId, ChangeEnrollStatusRequest request) {
+        ChangeEnrollStatus status = userCourseModelMapper.toDto(request);
+        userCourseUseCaseService.changeEnrollStatus(courseId,status);
         return ValueResponse.of(null);
     }
 

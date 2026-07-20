@@ -6,7 +6,8 @@ public record UserCourse(
         Long id,
         Long userId,
         Long courseId,
-        LocalDateTime registationDate,
+        String courseName,
+        LocalDateTime createdAt,
         String status
 ) {
 }

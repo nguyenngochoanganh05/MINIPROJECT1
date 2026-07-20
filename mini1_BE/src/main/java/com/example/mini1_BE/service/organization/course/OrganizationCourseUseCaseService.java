@@ -1,6 +1,7 @@
 package com.example.mini1_BE.service.organization.course;
 
 import com.example.mini1_BE.dto.course.Course;
+import com.example.mini1_BE.dto.course.CourseSearchCriteria;
 import com.example.mini1_BE.dto.organization.course.OrganizationCourse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +19,8 @@ public class OrganizationCourseUseCaseService {
     OrganizationCourseCommandService organizationCourseCommandService;
     OrganizationCourseQueryService organizationCourseQueryService;
     @Transactional
-    public Page<Course> getOrgCourse(Long id, String search, Pageable pageable) {
-        return organizationCourseQueryService.getOrgCourse(id,search,pageable);
+    public Page<Course> getOrgCourse(Long id, CourseSearchCriteria criteria, Pageable pageable) {
+        return organizationCourseQueryService.getOrgCourse(id,criteria,pageable);
     }
 
     @Transactional

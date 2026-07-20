@@ -4,7 +4,7 @@ import com.example.mini1_BE.enums.NotificationType;
 
 public record Notification(
         Long id,
-        Long senderId,
+        String senderName,
         Long receiverId,
         String title,
         String content,

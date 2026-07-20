@@ -25,10 +25,8 @@ public class UserCourseEntity extends BaseEntity {
     @Column(name = "course_id",nullable = false)
     private Long courseId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private CourseRegisterStatus status;
-
-    @Column(name = "registration_date", nullable = false)
-    private LocalDateTime registationDate;
 
 }

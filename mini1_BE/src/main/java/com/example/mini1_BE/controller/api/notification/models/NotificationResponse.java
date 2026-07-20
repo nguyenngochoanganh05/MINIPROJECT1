@@ -7,7 +7,7 @@ import jakarta.persistence.Enumerated;
 
 public record NotificationResponse(
         Long id,
-        Long senderId,
+        String senderName, //sửa thành userName
         Long receiverId,
         String title,
         String content,

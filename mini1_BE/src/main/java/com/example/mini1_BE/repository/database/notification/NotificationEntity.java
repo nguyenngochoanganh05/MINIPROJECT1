@@ -34,6 +34,7 @@ public class NotificationEntity extends BaseEntity {
 
     // Trạng thái đã đọc/chưa đọc
     @Column(name = "is_read")
+    @Builder.Default
     private Boolean isRead = false;
 
 //    // Đường dẫn khi click vào notification

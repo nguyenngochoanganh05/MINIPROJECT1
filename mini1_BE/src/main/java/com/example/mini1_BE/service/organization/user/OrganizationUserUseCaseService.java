@@ -2,6 +2,7 @@ package com.example.mini1_BE.service.organization.user;
 
 import com.example.mini1_BE.dto.organization.user.OrganizationUser;
 import com.example.mini1_BE.dto.user.User;
+import com.example.mini1_BE.dto.user.UserCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,8 +24,8 @@ public class OrganizationUserUseCaseService {
     }
 
     @Transactional
-    public Page<User> getOrgUsers(Long id, String search, Pageable pageable) {
-        return organizationUserQueryService.getOrgUsers(id,search,pageable);
+    public Page<User> getOrgUsers(Long id, UserCriteria criteria, Pageable pageable) {
+        return organizationUserQueryService.getOrgUsers(id,criteria,pageable);
     }
 
     @Transactional

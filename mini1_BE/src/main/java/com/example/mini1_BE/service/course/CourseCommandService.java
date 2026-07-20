@@ -1,7 +1,7 @@
 package com.example.mini1_BE.service.course;
 
-import com.example.kafka.producer.CourseApprovedEventProducer;
-import com.example.kafka.producer.CourseCreatedEventProducer;
+import com.example.kafka.producer.course.CourseApprovedEventProducer;
+import com.example.kafka.producer.course.CourseCreatedEventProducer;
 import com.example.mini1_BE.dto.course.ChangeStatus;
 import com.example.mini1_BE.dto.course.Course;
 import com.example.mini1_BE.enums.CourseStatus;

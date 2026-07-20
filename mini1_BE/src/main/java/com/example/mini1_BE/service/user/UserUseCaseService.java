@@ -1,10 +1,7 @@
 package com.example.mini1_BE.service.user;
 
 import com.example.mini1_BE.controller.api.user.models.UserResponse;
-import com.example.mini1_BE.dto.user.ForgotPass;
-import com.example.mini1_BE.dto.user.Password;
-import com.example.mini1_BE.dto.user.RefreshToken;
-import com.example.mini1_BE.dto.user.User;
+import com.example.mini1_BE.dto.user.*;
 import com.example.mini1_BE.enums.AccountStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,12 +26,12 @@ public class UserUseCaseService {
         return userCommandService.create(request);
     }
 
-    @Transactional
-    public Page<User> findAll(String search, Pageable pageable){
-        return userQueryService.findAll(search, pageable);
+    @Transactional(readOnly = true)
+    public Page<User> findAll(UserCriteria criteria, Pageable pageable){
+        return userQueryService.findAll(criteria, pageable);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public User findById(Long Id){
         return userQueryService.findById(Id);
     }
@@ -49,7 +46,7 @@ public class UserUseCaseService {
         userCommandService.delete(Id);
     }
 
-    @Transactional
+    @Transactional (readOnly = true)
     public User getMyProfile() {
         return userQueryService.getMyProfile();
     }
